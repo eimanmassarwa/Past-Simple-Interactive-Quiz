@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="UTF-8">
+<title>Past Simple Quiz</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        direction: rtl;
+        background: #f4f4f4;
+        text-align: center;
+        padding: 20px;
+    }
+    #quiz-container {
+        max-width: 650px;
+        margin: 0 auto;
+        background: #ffffff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+        margin-top: 0;
+    }
+    .instructions {
+        background: #eef6ff;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 16px;
+        line-height: 1.6;
+    }
+    .question-text {
+        font-size: 20px;
+        margin-bottom: 15px;
+    }
+    .options {
+        text-align: left;
+        direction: ltr;
+        margin-bottom: 20px;
+    }
+    .option {
+        margin: 8px 0;
+    }
+    button {
+        padding: 10px 20px;
+        font-size: 16px;
+        cursor: pointer;
+        border-radius: 5px;
+        border: none;
+        background: #007bff;
+        color: white;
+    }
+    button:disabled {
+        background: #cccccc;
+        cursor: default;
+    }
+    #feedback {
+        font-weight: bold;
+        margin: 10px 0;
+        min-height: 24px;
+    }
+    #score {
+        margin-top: 10px;
+        font-size: 18px;
+    }
+</style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <h1>Past Simple – Regular Verbs</h1>
+
+    <div class="instructions">
+        <b>📘 הוראות (עברית):</b>  
+        בחרי את צורת העבר הנכונה של הפועל במשפט.
+
+        <br><br>
+
+        <b>📗 تعليمات (العربية):</b>  
+        اختاري الصيغة الصحيحة للفعل في الماضي في الجملة.
+
+        <br><br>
+
+        <b>📙 Instructions (English):</b>  
+        Choose the correct past form of the verb in the sentence.
+    </div>
+
+    <div id="question-number"></div>
+    <div class="question-text" id="question-text"></div>
+    <div class="options" id="options"></div>
+
+    <div id="feedback"></div>
+    <div id="score"></div>
+
+    <button id="next-btn" disabled>Next / التالي / הבא</button>
+</div>
+
+<script>
+    const questions = [
+        { text: "They ____ football yesterday.", options: ["play", "played", "plaied"], correct: 1 },
+        { text: "We ____ TV last night.", options: ["watched", "watch", "watchted"], correct: 0 },
+        { text: "She ____ her room on Friday.", options: ["cleaned", "cleand", "clean"], correct: 0 },
+        { text: "I ____ my grandparents last weekend.", options: ["visit", "visited", "visitted"], correct: 1 },
+        { text: "He ____ the door for his friend.", options: ["opened", "open", "openned"], correct: 0 },
+        { text: "They ____ to school together.", options: ["walked", "walk", "walkeded"], correct: 0 },
+        { text: "We ____ on the phone for an hour.", options: ["talked", "talk", "talkted"], correct: 0 },
+        { text: "She ____ to be a doctor.", options: ["wanted", "want", "wantted"], correct: 0 },
+        { text: "The lesson ____ at 8 o'clock.", options: ["start", "started", "startted"], correct: 1 },
+        { text: "I ____ my friend with her homework.", options: ["helped", "help", "helpped"], correct: 0 }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+
+    const questionNumberDiv = document.getElementById("question-number");
+    const questionTextDiv = document.getElementById("question-text");
+    const optionsDiv = document.getElementById("options");
+    const feedbackDiv = document.getElementById("feedback");
+    const scoreDiv = document.getElementById("score");
+    const nextBtn = document.getElementById("next-btn");
+
+    function loadQuestion() {
+        answered = false;
+        nextBtn.disabled = true;
+        feedbackDiv.textContent = "";
+
+        const q = questions[currentQuestion];
+        questionNumberDiv.textContent = "Question " + (currentQuestion + 1) + " / " + questions.length;
+        questionTextDiv.textContent = q.text;
+
+        optionsDiv.innerHTML = "";
+        q.options.forEach((opt, index) => {
+            const label = document.createElement("label");
+            label.className = "option";
+
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.name = "option";
+            input.value = index;
+
+            input.addEventListener("change", () => checkAnswer(index));
+
+            label.appendChild(input);
+            label.appendChild(document.createTextNode(" " + opt));
+            optionsDiv.appendChild(label);
+        });
+
+        scoreDiv.textContent = "Score: " + score + " / " + questions.length;
+    }
+
+    function checkAnswer(selectedIndex) {
+        if (answered) return;
+        answered = true;
+
+        const q = questions[currentQuestion];
+        if (selectedIndex === q.correct) {
+            feedbackDiv.textContent = "✔ Correct / صحيح / נכון";
+            feedbackDiv.style.color = "green";
+            score++;
+        } else {
+            feedbackDiv.textContent = "✘ Incorrect. Correct answer: " + q.options[q.correct];
+            feedbackDiv.style.color = "red";
+        }
+
+        scoreDiv.textContent = "Score: " + score + " / " + questions.length;
+        nextBtn.disabled = false;
+    }
+
+    nextBtn.addEventListener("click", () => {
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+            loadQuestion();
+        } else {
+            endQuiz();
+        }
+    });
+
+    function endQuiz() {
+        questionNumberDiv.textContent = "";
+        questionTextDiv.textContent = "The quiz is over!";
+        optionsDiv.innerHTML = "";
+        feedbackDiv.textContent = "";
+        nextBtn.disabled = true;
+
+        const percent = (score / questions.length) * 100;
+        scoreDiv.textContent = "Final score: " + score + " / " + questions.length + " (" + Math.round(percent) + "%)";
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
